@@ -299,19 +299,20 @@ class Runner:
 
         prec_power: Union[float, int]
         if resource == ResourceType.CPU:
-            # NOTE: We use 10**3 as the minimal value for CPU is 1m
+            # NOTE: CPU precision is 1m (10**-3 cores)
             prec_power = 10**3
+            step = settings.cpu_round_increment or 1
         elif resource == ResourceType.Memory:
-            # NOTE: We use 10**6 as the minimal value for memory is 1M
+            # NOTE: Memory precision is 1 MiB (1024**2 bytes)
             prec_power = 1 / (1024**2)
+            step = settings.memory_round_increment or 1
         else:
-            # NOTE: We use 1 as the minimal value for other resources
+            # NOTE: Other resources use unit precision of 1
             prec_power = 1
+            step = 1
 
-        rounded = math.ceil(value * prec_power) / prec_power
-
-        minimal = self.__get_resource_minimal(resource)
-        return max(rounded, minimal)
+        value = max(value, self.__get_resource_minimal(resource))
+        return math.ceil(value * prec_power / step) * step / prec_power
 
     def _format_result(self, result: RunResult) -> RunResult:
         return {
