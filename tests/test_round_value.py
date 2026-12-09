@@ -56,12 +56,25 @@ def test_cpu_round_increment_25() -> None:
     runner = Runner()
     assert runner._round_value(0.714, ResourceType.CPU) == 0.725
     assert runner._round_value(0.725, ResourceType.CPU) == 0.725
+    assert runner._round_value(4.025, ResourceType.CPU) == 4.025
 
 
 def test_cpu_min_snaps_to_round_increment() -> None:
     _set_config(cpu_min_value=10, cpu_round_increment=25)
     runner = Runner()
     assert runner._round_value(0.001, ResourceType.CPU) == 0.025
+
+
+def test_cpu_min_on_round_grid_stays() -> None:
+    _set_config(cpu_min_value=175, cpu_round_increment=25)
+    runner = Runner()
+    assert runner._round_value(0.001, ResourceType.CPU) == 0.175
+
+
+def test_cpu_min_without_round_stays() -> None:
+    _set_config(cpu_min_value=13)
+    runner = Runner()
+    assert runner._round_value(0.001, ResourceType.CPU) == 0.013
 
 
 def test_cpu_min_zero_stays_zero_with_round() -> None:
